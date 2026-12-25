@@ -1,0 +1,202 @@
+{
+  "manifest_version": 3,
+  "name": "Sidestep",
+  "version": "0.12.0",
+  "description": "Skip, mute or blank the parts of a video you don't want to see or hear.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "activeTab",
+    "offscreen",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://athome.fandango.com/*",
+    "https://www.vudu.com/*",
+    "https://www.amazon.com/*",
+    "https://www.primevideo.com/*",
+    "https://www.netflix.com/*",
+    "https://www.disneyplus.com/*",
+    "https://play.hbomax.com/*",
+    "https://www.hbomax.com/*",
+    "https://www.hulu.com/*",
+    "https://www.peacocktv.com/*",
+    "https://www.paramountplus.com/*",
+    "https://tv.apple.com/*",
+    "https://videoskip.herokuapp.com/*",
+    "https://tubitv.com/*",
+    "https://www.tubitv.com/*",
+    "https://pluto.tv/*",
+    "https://watch.plex.tv/*",
+    "https://app.plex.tv/*",
+    "https://app.roku.com/*",
+    "https://therokuchannel.roku.com/*",
+    "https://www.angel.com/*",
+    "https://www.pureflix.com/*",
+    "https://app.pureflix.com/*",
+    "https://www.crunchyroll.com/*",
+    "https://www.starz.com/*",
+    "https://www.mgmplus.com/*",
+    "https://www.amcplus.com/*",
+    "https://www.britbox.com/*",
+    "https://acorn.tv/*",
+    "https://www.acorn.tv/*",
+    "https://www.discoveryplus.com/*",
+    "https://play.discoveryplus.com/*",
+    "https://www.kanopy.com/*",
+    "https://www.hoopladigital.com/*",
+    "https://moviesanywhere.com/*",
+    "https://wheresthejump.com/*",
+    "https://www.whenjumpscare.com/*",
+    "https://m.youtube.com/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Sidestep: open the panel (Alt+0)",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://athome.fandango.com/*",
+        "https://www.vudu.com/*",
+        "https://www.primevideo.com/*",
+        "https://www.amazon.com/gp/video/*",
+        "https://www.amazon.com/*/gp/video/*",
+        "https://www.amazon.com/dp/*",
+        "https://www.amazon.com/*/dp/*",
+        "https://www.amazon.com/gp/product/*",
+        "https://www.netflix.com/*",
+        "https://www.disneyplus.com/*",
+        "https://play.hbomax.com/*",
+        "https://www.hbomax.com/*",
+        "https://www.hulu.com/*",
+        "https://www.peacocktv.com/*",
+        "https://www.paramountplus.com/*",
+        "https://tv.apple.com/*",
+        "https://tubitv.com/*",
+        "https://www.tubitv.com/*",
+        "https://pluto.tv/*",
+        "https://watch.plex.tv/*",
+        "https://app.plex.tv/*",
+        "https://app.roku.com/*",
+        "https://therokuchannel.roku.com/*",
+        "https://www.angel.com/*",
+        "https://www.pureflix.com/*",
+        "https://app.pureflix.com/*",
+        "https://www.crunchyroll.com/*",
+        "https://www.starz.com/*",
+        "https://www.mgmplus.com/*",
+        "https://www.amcplus.com/*",
+        "https://www.britbox.com/*",
+        "https://acorn.tv/*",
+        "https://www.acorn.tv/*",
+        "https://www.discoveryplus.com/*",
+        "https://play.discoveryplus.com/*",
+        "https://www.kanopy.com/*",
+        "https://www.hoopladigital.com/*",
+        "https://moviesanywhere.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/watch*"
+      ],
+      "js": [
+        "ear-tab.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://athome.fandango.com/*",
+        "https://www.vudu.com/*",
+        "https://www.primevideo.com/*",
+        "https://www.amazon.com/gp/video/*",
+        "https://www.amazon.com/*/gp/video/*",
+        "https://www.amazon.com/dp/*",
+        "https://www.amazon.com/*/dp/*",
+        "https://www.amazon.com/gp/product/*",
+        "https://www.netflix.com/*",
+        "https://www.disneyplus.com/*",
+        "https://play.hbomax.com/*",
+        "https://www.hbomax.com/*",
+        "https://www.hulu.com/*",
+        "https://www.peacocktv.com/*",
+        "https://www.paramountplus.com/*",
+        "https://tv.apple.com/*",
+        "https://tubitv.com/*",
+        "https://www.tubitv.com/*",
+        "https://pluto.tv/*",
+        "https://watch.plex.tv/*",
+        "https://app.plex.tv/*",
+        "https://app.roku.com/*",
+        "https://therokuchannel.roku.com/*",
+        "https://www.angel.com/*",
+        "https://www.pureflix.com/*",
+        "https://app.pureflix.com/*",
+        "https://www.crunchyroll.com/*",
+        "https://www.starz.com/*",
+        "https://www.mgmplus.com/*",
+        "https://www.amcplus.com/*",
+        "https://www.britbox.com/*",
+        "https://acorn.tv/*",
+        "https://www.acorn.tv/*",
+        "https://www.discoveryplus.com/*",
+        "https://play.discoveryplus.com/*",
+        "https://www.kanopy.com/*",
+        "https://www.hoopladigital.com/*",
+        "https://moviesanywhere.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "words.js",
+        "sites.js",
+        "core.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  }
+}

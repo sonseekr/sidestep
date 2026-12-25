@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sidestep settings</title><meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14191f);--fg:light-dark(#1a2028,#eef1f4);--mut:light-dark(#55606c,#a9b4c0);--line:light-dark(#dde2e7,#2c3540);--btn:light-dark(#f1f3f5,#232b34);--acc:#f0b429}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;color:var(--mut)}
+section{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}label.c{display:flex;gap:10px;padding:5px 0;align-items:flex-start}label.c input{margin-top:5px;accent-color:var(--acc)}
+.words{color:var(--mut);font-size:13px;display:block;overflow-wrap:anywhere}button,select,input[type=text],input[type=password],input[type=number],textarea{font:inherit;color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--mut)}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}textarea{width:100%;min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item div{flex:1;min-width:0}.item a{color:inherit;font-weight:600;overflow-wrap:anywhere}.item small{color:var(--mut);display:block}
+#upd{border:1px solid var(--acc);border-radius:8px;padding:16px 18px;margin:16px 0}#upd ul{margin:6px 0 10px;padding-left:20px}.link{border:0;background:none;padding:0;text-decoration:underline}.steps{margin:0 0 14px;padding-left:22px}.steps li{padding:3px 0}.steps a{color:inherit}[hidden]{display:none!important}.cats{columns:2}.f{margin:16px 0 4px;font-weight:600;display:block}#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14191f;color:#fff;border:1px solid var(--acc);padding:10px 16px;border-radius:8px}#msg:empty{display:none}
+</style></head><body><main>
+<h1>Sidestep</h1><p>On a video page, press Alt+0 or the toolbar button to open the panel.</p>
+<div id="upd" hidden><h2 id="updHead"></h2><ul id="updNotes"></ul><p id="updHow"></p><div class="row"><button id="updGo"></button></div></div>
+<p class="words"><span id="ver"></span> <button id="updCheck" class="link">Check for updates</button></p>
+<section><h2>Library</h2><p>Every video you’ve marked. Copy a share code or save a file to send filters to someone else. To add a VideoSkip or MovieContentFilter file, open the movie and use the Sidestep panel there.</p>
+<div class="row"><button id="exp">Save all to a file</button><button id="impf">Import a file</button><input type="file" id="file" accept=".json,.txt" hidden></div>
+<label class="f" for="code">Or paste a share code</label><textarea id="code" placeholder="SIDESTEP1:…"></textarea><div class="row" style="margin-top:8px"><button id="impc">Import code</button></div><div id="lib" style="margin-top:16px"></div></section>
+<section><h2>Private backup</h2><p>Puts your marks, settings and listening results in one file. Keep it wherever you like, such as iCloud Drive, OneDrive or a USB stick, and open it on your other devices. Sidestep never sends it anywhere.</p>
+<div class="row"><button id="bakSave">Save a backup</button><button id="bakOpen">Open a backup</button></div>
+<p class="words" style="margin-top:8px">Opening a backup adds its marks to yours and replaces this device’s settings with the ones in the file.</p></section>
+<section><h2>Words to mute</h2><p>Found by reading the captions. A word the captions miss won’t be muted.</p><div id="groups"></div>
+<label class="f" for="custom">Also mute these</label><p>One per line. End with * to match any ending.</p><textarea id="custom"></textarea>
+<label class="f" for="allow">Never mute these</label><p>Words or phrases, one per line.</p><textarea id="allow"></textarea>
+<label class="f" for="pad">Extra silence around each word (seconds)</label><input type="number" id="pad" min="0" max="2" step="0.05">
+<label class="c" style="margin-top:12px"><input type="checkbox" id="line"><span>Mute the whole caption line, not only the word</span></label></section>
+<section id="listen"><h2>Listening</h2><p>On a YouTube video, open the panel and choose “Listen for missed words”. A small window plays the video silently at double speed while this computer writes down what it hears. Nothing you listen to is sent anywhere, and only words on your lists are kept.</p>
+<label class="f" for="earModel">Speech model</label><select id="earModel"><option value="small">Better, slower (249 MB download, once)</option><option value="base">Faster, less accurate (77 MB download, once)</option></select></section>
+<section><h2>Sites</h2><p id="built"></p><p id="elsewhere">To use Sidestep somewhere else, open that site and click the Sidestep button in the toolbar.</p><div id="extra"></div></section>
+<section><h2>Community filters</h2><p>When you open a movie, Sidestep can check the free VideoSkip exchange for a filter someone has already made. It asks for the list of titles starting with that letter, then the matching page. Your marks are never sent. For jump scares it asks WhenJumpScare for the title and keeps a list of film names from Where’s The Jump.</p><label class="c"><input type="checkbox" id="lookup"><span>Look for a filter when I open a movie or show</span></label><label class="c"><input type="checkbox" id="scares"><span>Look for jump scare times too<span class="words">Listed in the panel for you to load. Never loaded by itself.</span></span></label><label class="c"><input type="checkbox" id="autoload"><span>Load it by itself when I have no marks of my own</span></label></section>
+<section><h2>Scenes</h2><p>Sidestep can’t see the picture. Nudity and violence are skipped only where someone has marked them.</p>
+<label class="c"><input type="checkbox" id="warn"><span>Tell me when a movie has no marks for nudity or violence</span></label>
+<label class="c"><input type="checkbox" id="hints"><span>Use sound hints from subtitles<span class="words">Acts on lines like [gunfire], [screaming] or [moaning]. It misses silent scenes and sometimes cuts harmless ones. Works best with the [CC] or SDH subtitles.</span></span></label>
+<label class="f" for="hintAct">When there’s a sound hint</label><select id="hintAct"><option value="blank">Blank the picture and mute</option><option value="skip">Skip ahead</option></select>
+<label class="f" for="back">Alt+4 starts this many seconds back</label><input type="number" id="back" min="0" max="60" step="1"></section>
+<section><h2>Categories</h2><p>Untick a category to let those marks play. Handy when someone else’s filter is stricter than you need.</p><div id="cats" class="cats"></div></section>
+</main><div id="msg" role="status"></div><script src="words.js"></script><script src="sites.js"></script><script src="core.js"></script><script src="update.js"></script><script src="options.js"></script></body></html>
