@@ -19,8 +19,8 @@ globalThis.SIDESTEP_WORDS = {
   slurs: { label: 'Slurs', on: true, words: ['nigga*', 'nigger*', 'fag', 'fags', 'faggot*', 'retard', 'retards', 'retarded', 'spic', 'spics', 'kike*', 'chink', 'chinks', 'tranny'] },
   censored: { label: 'Words the captions already censor, like [ __ ] or f***', on: true, words: [], pattern: true },
   misheard: { label: 'Swearing that captions mishear, like "what the duck"', on: true, words: ['what the duck', 'who the duck', 'why the duck', 'how the duck', 'the duck up', 'duck you', 'duck off', 'duck this', 'duck that', 'ducked up', 'duck infused', 'ducking hell', 'ducking hate', 'mother ducker*', 'motherducker*', 'mother trucker*', 'holy ship', 'bull ship', 'son of a beach', 'son of a biscuit'] },
-  names: { label: 'Divine names, in videos with at least one strong or bleeped swear', on: true, words: ['jesus', 'jesus christ', 'christ', 'please god'], needs: 1 },
+  names: { label: 'Divine names used as swearing, in videos with at least one strong or bleeped swear', on: true, words: ['jesus', 'jesus christ', 'christ', 'please god'], needs: 1 },
   salty: { label: 'In videos with five or more strong or bleeped swears, also mute these', on: true, words: ['hell', 'damned', 'dick', 'dicks', 'cock', 'cocks', 'balls'], needs: 5 },
-  context: { label: 'Depends on context: hits names, sermons and Bible content too', on: false, words: ['hell', 'damned', 'dyke', 'dykes', 'jesus', 'jesus christ', 'christ', 'god', 'lord', 'dick', 'dicks', 'cock', 'cocks', 'balls', 'pussy'] },
+  context: { label: 'Depends on context: can hit people’s names and other innocent uses', on: false, words: ['hell', 'damned', 'dyke', 'dykes', 'jesus', 'jesus christ', 'christ', 'god', 'lord', 'dick', 'dicks', 'cock', 'cocks', 'balls', 'pussy'] },
   sexual: { label: 'Sexual words', on: false, words: ['sex', 'sexy', 'sexual*', 'porn*', 'penis*', 'vagina*', 'boob*', 'tits', 'titties', 'orgasm*', 'masturbat*', 'horny', 'blowjob*', 'blow job*'] }
 };

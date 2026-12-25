@@ -97,8 +97,40 @@
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const norm = s => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u00a0\n]/g, ' ');
   const wordSrc = w => { w = norm(w.trim().toLowerCase()); const star = w.endsWith('*'); return esc(star ? w.slice(0, -1) : w).replace(/\s+/g, "[\\s,.!?-]+") + (star ? "\\w*" : ''); };
+  // Is God's name being used, or misused? Decided for each spot from the words around it and from what the video is about.
+  const NAME = /^(?:oh my god|oh god|my god|good god|please god|god|lord|jesus|christ|jesus christ|hell|damned|god damn(?:ed|s|ing|ation))$/i;
+  const FAITH = /(?<![\w])(?:bibles?|biblical|scriptures?|gospels?|pray(?:s|ed|ing|ers?)?|church(?:es)?|worship\w*|praise[sd]?|amen|hallelujah|alleluia|heaven(?:ly)?|holy(?!\s*(?:\[|\w\*|shit|crap|cow|moly|smoke|ship|hell))|disciples?|apostles?|prophets?|psalms?|proverbs|savior|saviour|salvation|sins?|sinners?|forgiv\w+|bless(?:ed|ing|ings)?|faith(?:ful)?|lord|resurrect\w*|creator|commandments?|angels?|moses|noah|abraham|pharaoh|israel(?:ites)?|jerusalem|bethlehem|nazareth|galilee|manger|crucif\w+|parables?|priests?|covenant|genesis|christians?|sunday school|pastor|almighty|god(?!\s*(?:\[|damn|awful|of (?:thunder|war|mischief)))|jesus)(?![\w])/gi;
+  const BEFORE = /(?:^|[^\w'])(?:of|in|to|by|with|through|from|about|for|lord|king|baby|love|loves|loved|follow|follows|following|believe|believed|name|trust|praise|thank|worship|meet|met|named|called|when|did|does|know|knew|told|asked|saw)\s+$/i;
+  const AFTER = /^\s+(?:loves?|loved|is|was|said|says|told|tells|died|rose|lives?|lived|came|comes|went|saw|healed|walked|wants?|wanted|knows?|knew|gave|gives|made|makes|has|had|will|would|can|could|taught|teaches|asked|answered|calls?|called|forgives?|forgave|helps?|helped|sent|and his)(?!\w)/i;
+  function faithIn(text) {
+    const at = [];
+    for (const m of text.matchAll(FAITH)) {
+      const w = m[0].toLowerCase(), prev = text.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
+      if (w === 'god' && /(?:oh|my|good|a|the|please|to|dear)\s+$/.test(prev)) continue;                   // "oh my God" says nothing about the subject
+      if (w === 'jesus' && !BEFORE.test(prev) && !AFTER.test(text.slice(m.index + 5, m.index + 20))) continue;
+      at.push([m.index, w]);
+    }
+    return at;
+  }
+  // A whole video about faith: enough such words, close enough together, and far more of them than swearing.
+  function isFaith(text, swears = 0, at = faithIn(text)) {
+    return at.length >= Math.max(4, 3 * swears) && new Set(at.map(x => x[1])).size >= 2 && at.length / Math.max(1, text.length / 5.5) >= 0.006;
+  }
+  function reverent(text, m, at, whole) {
+    const w = m[0].toLowerCase().replace(/[\s,.!?-]+/g, ' '), i = m.index, end = i + m[0].length, prev = text.slice(Math.max(0, i - 14), i), next = text.slice(end, end + 16);
+    if (whole) return true;
+    const near = at.filter(x => (x[0] < i - 1 || x[0] >= end) && Math.abs(x[0] - i) < 280);
+    const foul = (text.slice(Math.max(0, i - 280), end + 280).match(/\[\s*_+\s*\]|fuck|shit|goddamn/gi) || []).length;
+    if (near.length >= Math.max(4, 4 * foul) && new Set(near.map(x => x[1])).size >= 2) return true;                           // a prayer or a church scene inside something else
+    if (/^(?:jesus|christ|jesus christ)$/.test(w)) return BEFORE.test(prev) || AFTER.test(next) || /^'s(?! sake)/i.test(next);
+    if (w === 'good god') return /(?:^|\s)(?:so|is|a|the|our|very|how|such a)\s+$/i.test(prev);
+    if (w === 'my god') return /^\s+(?:is|has|will|shall|who|reigns)(?!\w)/i.test(next);
+    if (w === 'god') return !(/(?:^|[.!?,]\s*|(?:oh|my|good|dear)\s+)$/i.test(prev) && /^(?:[,!.]|$)/.test(next));
+    return false;
+  }
+
   function buildMatcher(st, W = globalThis.SIDESTEP_WORDS, swears = 0) {
-    const allowed = (st.allow || []).filter(w => w.trim()), list = [...(st.custom || [])]; let censored = false;
+    const allowed = (st.allow || []).filter(w => w.trim()), list = [...(st.custom || [])], own = new Set((st.custom || []).map(w => w.trim().toLowerCase())); let censored = false;
     for (const [k, g] of Object.entries(W)) if ((st.groups?.[k] ?? g.on) && swears >= (g.needs || 0)) { list.push(...g.words); allowed.push(...(g.skip || [])); if (g.pattern) censored = true; }
     const alts = [...allowed, ...list].filter(w => w.replace('*', '').trim()).sort((a, b) => b.length - a.length).map(wordSrc);
     const parts = [];
@@ -109,7 +141,17 @@
     const allow = allowed.length ? new RegExp('^(?:' + allowed.map(wordSrc).join('|') + ')$', 'i') : null;
     return text => {
       const out = [];
-      if (re) for (const m of norm(text).matchAll(re)) if (!allow || !allow.test(m[0])) out.push({ i: m.index, end: m.index + m[0].length, word: m[0] });
+      if (!re) return out;
+      const t = norm(text); let at = null, whole = false; const look = () => { if (!at) { at = faithIn(t); whole = isFaith(t, swears, at); } };
+      for (const m of t.matchAll(re)) {
+        if (allow && allow.test(m[0])) continue;
+        const w = m[0].replace(/[\s,.!?-]+/g, ' ');
+        if (/[.!?]/.test(m[0]) && /^(?:good|please) god$/i.test(w)) continue;                              // "...so good. God bless you"
+        if (NAME.test(w) && !own.has(w.toLowerCase())) { look(); if (reverent(t, m, at, whole)) continue; }
+        let i = m.index; const b = /^(?:god|holy)[\s-]+(?=\[)/i.exec(m[0]);
+        if (b) { look(); if (whole) i += b[0].length; }                                                       // keep the name, mute only the bleep
+        out.push({ i, end: m.index + m[0].length, word: t.slice(i, m.index + m[0].length) });
+      }
       return out;
     };
   }
@@ -165,6 +207,16 @@
       if (best != null) d.push(best);
     }
     return d.length < 6 ? was : d.sort((a, b) => a - b)[d.length >> 1];
+  }
+  // The listener hears a name without knowing how it was meant. If the captions have it too, their reading decides.
+  function earNames(heard, cues, seen, swears) {
+    const text = norm(cues.map(c => c.text).join(' ')), whole = !!text && isFaith(text, swears);
+    return heard.filter(h => {
+      if (!NAME.test(h.word.replace(/\s+/g, ' '))) return true;
+      if (whole) return false;
+      const key = /jesus|christ|god|lord|hell|damned/i.exec(h.word)[0].toLowerCase();
+      return !cues.some(c => c.s < h.e + 1 && c.e > h.s - 1 && c.text.toLowerCase().includes(key)) || seen.some(x => x.s < h.e + 1 && x.e > h.s - 1);
+    });
   }
   const earDefault = () => (globalThis.navigator?.hardwareConcurrency || 4) >= 8 ? 'small' : 'base';
   // Uploaded captions know WHICH word; auto captions know exactly WHEN. Prefer the exact timing when both see it.
@@ -341,6 +393,6 @@
     return { ...theirs, ...mine, ...(mine.seen || theirs.seen ? { seen: true } : {}), segs: [...by.values()].sort((a, b) => a.s - b.s), ignored: [...new Set([...(mine.ignored || []), ...theirs.ignored])] };
   }
 
-  globalThis.SS = { CATS, ACTIONS, DEFAULTS, fmt, parseTime, parseJson3, parseSubs, cleanTitle, buildMatcher, findHits, toMutes, soundOf, findSounds, combine, countSwears, earCues, earShift, earDefault, skipTarget, indexCues, makeAligner, parseCommunity, parseList, uid, clean, pack, toCode, unpack, merge };
+  globalThis.SS = { CATS, ACTIONS, DEFAULTS, fmt, parseTime, parseJson3, parseSubs, cleanTitle, buildMatcher, findHits, toMutes, soundOf, findSounds, combine, countSwears, isFaith, earNames, earCues, earShift, earDefault, skipTarget, indexCues, makeAligner, parseCommunity, parseList, uid, clean, pack, toCode, unpack, merge };
   if (typeof module !== 'undefined') module.exports = globalThis.SS;
 })();

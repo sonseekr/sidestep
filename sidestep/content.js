@@ -119,7 +119,7 @@
     let list = [];
     if (settings.auto) {
       list = subs.yt ? S.combine(hits(subs.manual), hits(subs.asr)) : hits(subs.cues);
-      if (ear?.words?.length) list = S.combine(S.findHits(S.earCues(ear), match).map(h => ({ ...h, ear: true })), list);
+      if (ear?.words?.length) list = S.combine(S.earNames(S.findHits(S.earCues(ear), match), subs.asr?.length ? subs.asr : subs.manual || subs.cues || [], list, swears).map(h => ({ ...h, ear: true })), list);
     }
     autos = S.toMutes(list, settings.pad).map(x => ({ ...x, at: LINED ? subShift || 0 : shift }));
     hints = settings.hints ? S.findSounds((subs.yt ? [...(subs.manual || []), ...(subs.asr || [])].sort((a, b) => a.s - b.s) : subs.cues) || [], settings.hintAct).filter(x => catOn(x.c)).map(x => ({ ...x, at: LINED ? subShift || 0 : shift })) : [];

@@ -52,3 +52,21 @@ A.deepEqual(w(m,'A duck pond, rubber duck, duck under, ducks. The mother of all.
 A.deepEqual(w(m,'But Jesus Christ on a bike'),[]);A.deepEqual(w(s,'But Jesus Christ on a bike'),['jesus christ']);
 const c=(n,t)=>Array.from({length:n},(_,i)=>({s:i,e:i+1,text:t}));A.equal(S.countSwears(c(400,'Jesus Christ is Lord, hell is real, and God, damn, stupid')),0);A.equal(S.countSwears(c(1,'God damned them, by God. Damn')),0);A.equal(S.countSwears(c(1,'god damn it')),1);A.equal(S.countSwears(c(1,'what the [\u00a0__\u00a0]')),1);A.deepEqual(w(s,'hell'),[]);A.deepEqual(w(S.buildMatcher(S.DEFAULTS,undefined,5),'hell christ'),['hell','christ']);
 const h=S.toMutes(S.findHits([{s:0,e:9,text:'',words:[{s:1,text:'the'},{s:2,text:' [ __ ]'},{s:2.24,text:' was'}]}],m),.12)[0];A(Math.abs(h.s-1.78)<.001&&Math.abs(h.e-2.46)<.001);console.log('misses ok');}
+{const A=require('assert'),S=globalThis.SS,M=(n,o={})=>S.buildMatcher({...S.DEFAULTS,...o},undefined,n),w=(f,t)=>f(t).map(x=>x.word.toLowerCase());
+const kid='Hi boys and girls welcome to Bible time. Today we learn how Jesus fed the people. Jesus said bring me the bread. Then Jesus prayed and thanked God. Jesus! They all shouted, he can do anything. Oh God, thank you for this food. My God, my God, you are so good. God [ __ ] the bread and the fish. Jesus Christ, the son of God, loves you and me. Please God help us to share. God damned nobody that day. Amen. Let us sing a praise song about heaven.';
+for(const n of [0,1,2]){A.deepEqual(w(M(n),kid),['[ __ ]'],'kid '+n);A.deepEqual(w(M(n,{groups:{context:true}}),kid),['[ __ ]'],'kid ctx '+n);}
+// one line at a time, in a video that isn't about faith
+for(const t of ['Jesus loves me this I know','the name of Jesus Christ','when Jesus was a boy','I believe in Jesus','my God is an awesome God','Jesus\'s friends','you are so good. God bless you','he is a good God'])A.deepEqual(w(M(1),t),[],t);
+for(const [t,x] of [['But Jesus Christ on a bike','jesus christ'],['Just enjoy the slop. Jesus Christ, mothering','jesus christ'],['Jesus, that was awful close','jesus'],['oh my god that is so cool','oh my god'],['Good God, no','good god'],['oh God no','oh god'],['I swear to God','swear to god'],['for Christ\'s sake','for christ\'s sake']])A.deepEqual(w(M(1),t),[x],t);
+A.deepEqual(w(M(0),'Jesus, that was close'),[]);
+// a long movie with a church scene: only that scene is spared
+const fill='so we went down to the store and bought some milk and then drove home again '.repeat(40),movie=fill+'Oh my God, look at that car. '+fill+'Let us pray. Heavenly Lord, bless this church and forgive our sins. Oh God, hear our prayer. Amen. '+fill+'Oh my God, run!';
+A.deepEqual(w(M(0),movie),['oh my god','oh my god']);
+// a sweary rant stays sweary even with a few church words
+const rant='what the [ __ ] is this church stuff. Jesus Christ, [ __ ] the Bible scene was dumb. oh my god the angel [ __ ] sucks. '.repeat(3);A.equal(w(M(9),rant).filter(x=>/god|christ/.test(x)).length,6);
+// your own words always win
+A(w(M(0,{custom:['jesus']}),kid).includes('jesus'));
+// the listener follows the captions' reading
+const cue=(s,t)=>({s,e:s+3,text:t}),hit=(s,x)=>({s,e:s+.4,word:x});
+A.equal(S.earNames([hit(1,'Jesus'),hit(1,'shit')],[cue(0,'Jesus loves me')],[],1).length,1);A.equal(S.earNames([hit(1,'Jesus')],[cue(0,'what a day')],[],1).length,1);A.equal(S.earNames([hit(1,'Jesus')],[cue(0,'Jesus, what a day')],[hit(1,'Jesus')],1).length,1);
+console.log('names ok');}
